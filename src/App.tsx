@@ -3,6 +3,7 @@ import { useEffect, useState } from "react";
 import { Film } from "lucide-react";
 import { MovieCard } from "./components/MovieCard";
 import type { Movie } from "./types/movie";
+import { MovieSkeleton } from "./components/MovieSkeleton";
 
 function App() {
   // State lưu danh sách phim từ API (mặc định là mảng rỗng)
@@ -67,8 +68,13 @@ function App() {
         <h2 className="text-2xl font-bold mb-6">Phim Thịnh Hành Tuần Này</h2>
 
         {/* Hiển thị thông báo khi đang tải */}
+        {/* Khi đang tải: hiển thị 10 thẻ khung xám nhấp nháy theo đúng lưới .movie-grid */}
         {isLoading && (
-          <p className="text-slate-400">Đang tải danh sách phim...</p>
+          <div className="movie-grid">
+            {Array.from({ length: 10 }).map((_, index) => (
+              <MovieSkeleton key={index} />
+            ))}
+          </div>
         )}
 
         {/* Hiển thị hộp báo lỗi nếu có lỗi */}
