@@ -22,3 +22,6 @@ dist-ssr
 *.njsproj
 *.sln
 *.sw?
+
+# Tuyệt đối không đẩy file .env chứa API Key thật lên GitHub
+.env
