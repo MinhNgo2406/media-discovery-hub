@@ -1,8 +1,18 @@
 // src/pages/MovieDetailPage.tsx
 import { useEffect, useState } from "react";
 import { Link, useParams } from "react-router-dom";
-import { ArrowLeft, Calendar, Clock, Film, Play, Star, X } from "lucide-react";
+import {
+  ArrowLeft,
+  Calendar,
+  Clock,
+  Film,
+  Heart,
+  Play,
+  Star,
+  X,
+} from "lucide-react";
 import type { MovieDetail } from "../types/movie";
+import { useWatchlist } from "../context/WatchlistContext";
 
 export function MovieDetailPage() {
   // useParams() lấy tham số ":id" từ đường dẫn URL (vd: /movie/550 -> id = "550")
@@ -12,7 +22,8 @@ export function MovieDetailPage() {
   const [movie, setMovie] = useState<MovieDetail | null>(null);
   const [isLoading, setIsLoading] = useState<boolean>(true);
   const [error, setError] = useState<string | null>(null);
-
+  // Lấy hàm lưu/xóa và hàm kiểm tra trạng thái đã lưu từ Context
+  const { toggleWatchlist, isInWatchlist } = useWatchlist();
   // State điều khiển việc đóng/mở Modal xem Trailer YouTube
   const [isTrailerOpen, setIsTrailerOpen] = useState<boolean>(false);
 
@@ -88,6 +99,9 @@ export function MovieDetailPage() {
   const posterUrl = movie.poster_path
     ? `https://image.tmdb.org/t/p/w500${movie.poster_path}`
     : null;
+
+  // Trả về true nếu phim đang xem đã nằm trong Watchlist
+  const saved = isInWatchlist(movie.id);
 
   return (
     <main className="app-container py-8">
@@ -175,8 +189,8 @@ export function MovieDetailPage() {
               </p>
             </div>
 
-            {/* Nút mở Modal Trailer (hoặc báo nếu phim không có trailer) */}
-            <div className="pt-2">
+            {/* Cụm nút hành động: Xem Trailer & Lưu Watchlist */}
+            <div className="pt-2 flex flex-wrap items-center gap-3">
               {trailer ? (
                 <button
                   type="button"
@@ -191,6 +205,18 @@ export function MovieDetailPage() {
                   Phim này hiện chưa có Trailer trên YouTube.
                 </p>
               )}
+
+              {/* Nút bật/tắt lưu phim vào Watchlist */}
+              <button
+                type="button"
+                onClick={() => toggleWatchlist(movie)}
+                className={`btn-watchlist ${saved ? "btn-watchlist-active" : ""}`}
+              >
+                <Heart
+                  className={`w-4 h-4 ${saved ? "fill-rose-400 text-rose-400" : ""}`}
+                />
+                {saved ? "Đã lưu Watchlist" : "Lưu vào Watchlist"}
+              </button>
             </div>
           </div>
         </div>

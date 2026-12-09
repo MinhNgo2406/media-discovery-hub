@@ -359,3 +359,81 @@
   width: 100%;
   background-color: #000000;
 }
+
+/* Nút đi tới trang Watchlist trên Header */
+.nav-watchlist-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.5rem 0.875rem;
+  border-radius: 0.75rem;
+  background-color: #1e293b;
+  border: 1px solid #334155;
+  color: #ffffff;
+  font-size: 0.9rem;
+  font-weight: 500;
+  transition: border-color 0.2s ease;
+}
+
+.nav-watchlist-btn:hover {
+  border-color: #0ea5e9;
+}
+
+/* Huy hiệu tròn hiển thị số lượng phim đã lưu */
+.nav-badge {
+  background-color: #0ea5e9;
+  color: #ffffff;
+  font-size: 0.75rem;
+  font-weight: 700;
+  padding: 0.1rem 0.45rem;
+  border-radius: 9999px;
+}
+
+/* Nút Lưu Watchlist ở trang Chi tiết phim (trạng thái chưa lưu) */
+.btn-watchlist {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  background-color: #1e293b;
+  color: #ffffff;
+  border: 1px solid #334155;
+  font-weight: 600;
+  padding: 0.75rem 1.25rem;
+  border-radius: 0.75rem;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.btn-watchlist:hover {
+  border-color: #fb7185;
+}
+
+/* Trạng thái khi phim ĐÃ được lưu vào Watchlist */
+.btn-watchlist-active {
+  background-color: rgba(244, 63, 94, 0.15);
+  border-color: #f43f5e;
+  color: #fda4af;
+}
+
+/* Nút xóa nhanh 1 phim ngay trên trang /watchlist */
+.btn-remove-watchlist {
+  margin-top: 0.5rem;
+  width: 100%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.375rem;
+  padding: 0.5rem;
+  border-radius: 0.5rem;
+  background-color: #0f172a;
+  border: 1px solid #1e293b;
+  color: #94a3b8;
+  font-size: 0.8rem;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.btn-remove-watchlist:hover {
+  border-color: #ef4444;
+  color: #f87171;
+}

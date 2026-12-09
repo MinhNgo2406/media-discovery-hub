@@ -64,6 +64,7 @@ export function WatchlistProvider({ children }: { children: ReactNode }) {
 }
 
 // Custom Hook ngắn gọn để các trang khác gọi dùng chỉ với 1 dòng: const { watchlist } = useWatchlist();
+// eslint-disable-next-line react-refresh/only-export-components
 export function useWatchlist() {
   const context = useContext(WatchlistContext);
   if (!context) {
