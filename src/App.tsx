@@ -1,57 +1,65 @@
 // src/App.tsx
 import { useEffect, useState } from "react";
-import { Film } from "lucide-react";
+import { Film, Search, X } from "lucide-react";
 import { MovieCard } from "./components/MovieCard";
-import type { Movie } from "./types/movie";
 import { MovieSkeleton } from "./components/MovieSkeleton";
+import { useDebounce } from "./hooks/useDebounce";
+import type { Movie } from "./types/movie";
 
 function App() {
-  // State lưu danh sách phim từ API (mặc định là mảng rỗng)
+  // State lưu danh sách phim hiển thị (Trending hoặc kết quả Search)
   const [movies, setMovies] = useState<Movie[]>([]);
-  // State theo dõi trạng thái đang tải dữ liệu
   const [isLoading, setIsLoading] = useState<boolean>(true);
-  // State lưu thông báo lỗi nếu gọi API thất bại
   const [error, setError] = useState<string | null>(null);
 
-  // Chạy 1 lần duy nhất khi component App được gắn vào trang (mount)
+  // State lưu chuỗi người dùng đang gõ ngay lập tức trong ô input
+  const [searchTerm, setSearchTerm] = useState<string>("");
+  // Giá trị đã qua Debounce 500ms -> chỉ đổi sau khi ngừng gõ 0.5 giây
+  const debouncedSearch = useDebounce(searchTerm, 500);
+
+  // useEffect chạy lúc mới mở trang VÀ chạy lại mỗi khi `debouncedSearch` thay đổi
   useEffect(() => {
-    async function fetchTrendingMovies() {
+    async function fetchMovies() {
       try {
         setIsLoading(true);
         setError(null);
 
-        // Lấy API Key từ file .env thông qua Vite
         const apiKey = import.meta.env.VITE_TMDB_API_KEY;
         if (!apiKey) {
           throw new Error("Chưa có VITE_TMDB_API_KEY trong file .env");
         }
 
-        // Gọi API lấy danh sách phim thịnh hành trong tuần từ TMDB
-        const response = await fetch(
-          `https://api.themoviedb.org/3/trending/movie/week?api_key=${apiKey}&language=en-US`,
-        );
+        // Cắt khoảng trắng thừa ở 2 đầu từ khóa
+        const keyword = debouncedSearch.trim();
 
-        // Kiểm tra mã trạng thái HTTP (vì fetch không tự ném lỗi khi gặp 401, 404...)
+        // Nếu có từ khóa thì gọi API Search, ngược lại gọi API Trending như cũ
+        // encodeURIComponent giúp mã hóa dấu cách và ký tự đặc biệt an toàn trên URL
+        const endpoint = keyword
+          ? `https://api.themoviedb.org/3/search/movie?api_key=${apiKey}&query=${encodeURIComponent(keyword)}&language=en-US`
+          : `https://api.themoviedb.org/3/trending/movie/week?api_key=${apiKey}&language=en-US`;
+
+        const response = await fetch(endpoint);
+
         if (!response.ok) {
           throw new Error(`Lỗi gọi API TMDB (Mã lỗi: ${response.status})`);
         }
 
         const data = await response.json();
-        // Lưu mảng phim nằm trong data.results vào state
         setMovies(data.results);
       } catch (err) {
-        // Bắt lỗi mạng hoặc lỗi tự throw để hiển thị ra UI
         const message =
           err instanceof Error ? err.message : "Đã xảy ra lỗi không xác định";
         setError(message);
       } finally {
-        // Luôn tắt trạng thái loading dù thành công hay thất bại
         setIsLoading(false);
       }
     }
 
-    fetchTrendingMovies();
-  }, []);
+    fetchMovies();
+  }, [debouncedSearch]);
+
+  // Kiểm tra xem người dùng có đang ở chế độ tìm kiếm không để đổi tiêu đề cho hợp lý
+  const trimmedKeyword = debouncedSearch.trim();
 
   return (
     <div className="page-wrapper">
@@ -65,10 +73,38 @@ function App() {
 
       {/* Nội dung chính */}
       <main className="app-container py-8">
-        <h2 className="text-2xl font-bold mb-6">Phim Thịnh Hành Tuần Này</h2>
+        {/* Thanh tìm kiếm phim */}
+        <div className="search-box">
+          <Search className="search-icon w-5 h-5" />
+          <input
+            type="text"
+            value={searchTerm}
+            // Mỗi lần gõ phím sẽ cập nhật searchTerm ngay lập tức để ô input không bị khựng
+            onChange={(e) => setSearchTerm(e.target.value)}
+            placeholder="Tìm tên phim (vd: Avengers, Batman...)"
+            className="search-input"
+          />
+          {/* Chỉ hiện nút X xóa nhanh khi ô input đang có chữ */}
+          {searchTerm && (
+            <button
+              type="button"
+              onClick={() => setSearchTerm("")}
+              className="search-clear-btn"
+              aria-label="Xóa từ khóa tìm kiếm"
+            >
+              <X className="w-4 h-4" />
+            </button>
+          )}
+        </div>
 
-        {/* Hiển thị thông báo khi đang tải */}
-        {/* Khi đang tải: hiển thị 10 thẻ khung xám nhấp nháy theo đúng lưới .movie-grid */}
+        {/* Đổi tiêu đề linh hoạt theo trạng thái */}
+        <h2 className="text-2xl font-bold mb-6">
+          {trimmedKeyword
+            ? `Kết quả tìm kiếm cho "${trimmedKeyword}"`
+            : "Phim Thịnh Hành Tuần Này"}
+        </h2>
+
+        {/* Hiển thị Loading Skeleton khi đang tải */}
         {isLoading && (
           <div className="movie-grid">
             {Array.from({ length: 10 }).map((_, index) => (
@@ -77,11 +113,19 @@ function App() {
           </div>
         )}
 
-        {/* Hiển thị hộp báo lỗi nếu có lỗi */}
+        {/* Hiển thị lỗi nếu có */}
         {error && <div className="error-box">{error}</div>}
 
-        {/* Khi tải xong và không có lỗi thì hiển thị lưới phim */}
-        {!isLoading && !error && (
+        {/* Trường hợp gọi thành công nhưng không có phim nào khớp từ khóa */}
+        {!isLoading && !error && movies.length === 0 && (
+          <div className="empty-state">
+            Không tìm thấy bộ phim nào khớp với từ khóa &ldquo;{trimmedKeyword}
+            &rdquo;.
+          </div>
+        )}
+
+        {/* Hiển thị lưới phim khi có dữ liệu */}
+        {!isLoading && !error && movies.length > 0 && (
           <div className="movie-grid">
             {movies.map((movie) => (
               <MovieCard key={movie.id} movie={movie} />

@@ -161,3 +161,62 @@
   color: #64748b; /* Màu chữ xám nhạt */
   font-size: 0.875rem;
 }
+
+/* Khung bao quanh ô tìm kiếm */
+.search-box {
+  position: relative;
+  max-width: 28rem; /* Rộng tối đa 448px */
+  margin-bottom: 1.5rem;
+}
+
+/* Icon kính lúp nằm bên trái bên trong ô input */
+.search-icon {
+  position: absolute;
+  left: 0.875rem;
+  top: 50%;
+  transform: translateY(-50%);
+  color: #94a3b8;
+  pointer-events: none; /* Giúp click vào icon vẫn focus được ô input */
+}
+
+/* Ô nhập từ khóa tìm kiếm */
+.search-input {
+  width: 100%;
+  background-color: #0f172a;
+  color: #ffffff;
+  border: 1px solid #1e293b;
+  border-radius: 0.75rem;
+  padding: 0.75rem 2.5rem 0.75rem 2.75rem; /* Chừa lề trái cho kính lúp, phải cho nút X */
+  font-size: 0.95rem;
+  outline: none;
+  transition: border-color 0.2s ease;
+}
+
+.search-input::placeholder {
+  color: #64748b;
+}
+
+.search-input:focus {
+  border-color: #0ea5e9; /* Đổi viền xanh khi đang gõ */
+}
+
+/* Nút X xóa nhanh từ khóa ở bên phải */
+.search-clear-btn {
+  position: absolute;
+  right: 0.75rem;
+  top: 50%;
+  transform: translateY(-50%);
+  color: #94a3b8;
+  cursor: pointer;
+}
+
+.search-clear-btn:hover {
+  color: #ffffff;
+}
+
+/* Khung thông báo khi tìm không ra phim nào */
+.empty-state {
+  text-align: center;
+  padding: 3rem 1rem;
+  color: #94a3b8;
+}
