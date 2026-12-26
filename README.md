@@ -4,6 +4,8 @@ Browse this week's trending movies, search by title, and save a watchlist that s
 
 **React 19 · TypeScript · React Router · Tailwind CSS · Vite**
 
+<img src="docs/preview.png" width="100%" alt="Watchlist before the first movie is saved">
+
 ## Follow a search through the app
 
 1. [HomePage](src/pages/HomePage.tsx) shows weekly trends when the search field is empty. The [debounce hook](src/hooks/useDebounce.ts) waits for a 500 ms pause in typing before updating the query.
