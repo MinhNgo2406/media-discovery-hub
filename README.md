@@ -1,75 +1,31 @@
-# React + TypeScript + Vite
+# Media Discovery Hub
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+Browse this week's trending movies, search by title, and save a watchlist that stays in your browser between visits.
 
-Currently, two official plugins are available:
+**React 19 · TypeScript · React Router · Tailwind CSS · Vite**
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+## Follow a search through the app
 
-## React Compiler
+1. [HomePage](src/pages/HomePage.tsx) shows weekly trends when the search field is empty. The [debounce hook](src/hooks/useDebounce.ts) waits for a 500 ms pause in typing before updating the query.
+2. The page requests matching movies from TMDB, shows [loading placeholders](src/components/MovieSkeleton.tsx), and displays an error if the request fails.
+3. Open a card to visit the [movie detail page](src/pages/MovieDetailPage.tsx). The [watchlist provider](src/context/WatchlistContext.tsx) shares saved movies across routes and writes changes to localStorage. The list is specific to this browser.
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+## Run locally
 
-## Expanding the ESLint configuration
+Use Node.js and npm (tested with Node.js 26). From the project root, run `npm ci`.
 
-If you are developing a production application, we recommend updating the configuration to enable type-aware lint rules:
+Create a file named `.env.local` in the project root with your TMDB API key.
 
-```js
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-
-      // Remove tseslint.configs.recommended and replace with this
-      tseslint.configs.recommendedTypeChecked,
-      // Alternatively, use this for stricter rules
-      tseslint.configs.strictTypeChecked,
-      // Optionally, add this for stylistic rules
-      tseslint.configs.stylisticTypeChecked,
-
-      // Other configs...
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
-
+```dotenv
+VITE_TMDB_API_KEY=replace_with_your_tmdb_api_key
 ```
 
-You can also install [eslint-plugin-react-x](https://npmx.dev/package/eslint-plugin-react-x) and [eslint-plugin-react-dom](https://npmx.dev/package/eslint-plugin-react-dom) for React-specific lint rules:
+Run `npm run dev` and open the local URL printed by Vite. Restart the server after changing the key. Vite includes this value in the browser bundle, so keep private credentials out of it.
 
-```js
-// eslint.config.js
-import reactX from 'eslint-plugin-react-x'
-import reactDom from 'eslint-plugin-react-dom'
+## Check the app
 
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-      // Enable lint rules for React
-      reactX.configs['recommended-typescript'],
-      // Enable lint rules for React DOM
-      reactDom.configs.recommended,
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
+- Run `npm run lint` for ESLint and `npm run build` for TypeScript checks and a production bundle.
+- Run `npm run preview` after building. Search for a movie, save it, open `/watchlist`, and reload. The movie should still be there.
+- Clear the search field on the home page to return to weekly trends.
 
-```
+Movie data and images come from [TMDB](https://www.themoviedb.org/). This product uses the TMDB API but is not endorsed or certified by TMDB.
